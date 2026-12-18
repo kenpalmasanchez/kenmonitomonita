@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Monito Monita</title>
+<meta name="claude:search" content="Christmas party gift exchange page, also called Secret Santa, Monito Monita or exchange gift. Pick your name from the list, post a wishlist with a 150 peso and above budget, then tap the gift to reveal who you are giving to. Festive Filipino parol lantern look with falling snow and confetti.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* Layout: one centered column with two steps. A parol lantern sways beside the title; the gift box is the main control on step 2. */
+:root{
+  --bg:#eaf2f1; --surface:#ffffff; --wash:#dcebe7; --ink:#10302a; --muted:#46635b; --line:#c0d4cf;
+  --cran:#c4203a; --cran-deep:#9a1228; --on-cran:#ffffff;
+  --gold:#f0b429; --on-gold:#3a2600; --pine:#14503f; --snow:#9cc2bb;
+  --font-display:"Bagel Fat One","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a1b18; --surface:#112c26; --wash:#0d241f; --ink:#f3eee2; --muted:#9db8b0; --line:#25463e;
+    --cran:#ff5a72; --cran-deep:#d93a54; --on-cran:#2a0710;
+    --gold:#ffc94d; --pine:#7fd6b4; --snow:#dff3ee; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a1b18; --surface:#112c26; --wash:#0d241f; --ink:#f3eee2; --muted:#9db8b0; --line:#25463e;
+  --cran:#ff5a72; --cran-deep:#d93a54; --on-cran:#2a0710;
+  --gold:#ffc94d; --pine:#7fd6b4; --snow:#dff3ee; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.5;
+  padding-block:28px 56px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap{max-width:640px;margin:0 auto}
+#fx{position:fixed;inset:0;z-index:5;pointer-events:none}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
+.eyebrow{margin:0;font-weight:800;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--pine)}
+h1{margin:.2em 0 .15em;font-family:var(--font-display);font-weight:400;font-size:clamp(2.6rem,10vw,4.2rem);line-height:1;text-wrap:balance}
+.lede{margin:0 0 14px;color:var(--muted);font-size:1.05rem;max-width:36ch}
+.budget{display:inline-block;margin:0;background:var(--gold);color:var(--on-gold);font-weight:800;border-radius:999px;padding:.4rem 1rem}
+
+.parol{display:block;width:clamp(84px,22vw,128px);height:auto;transform-origin:50% 0;animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.p-str{stroke:var(--muted);stroke-width:2}
+.p-star{fill:var(--gold);stroke:var(--cran);stroke-width:3;stroke-linejoin:round}
+.p-star2{fill:var(--cran)}
+.p-core{fill:var(--gold)}
+.p-tail path{stroke:var(--gold);stroke-width:3;stroke-linecap:round;fill:none}
+.p-tail circle{fill:var(--cran)}
+
+.card{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.step{margin:0 0 4px;font-size:.75rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--pine)}
+h2{margin:0 0 6px;font-size:1.3rem;line-height:1.25;font-weight:800;text-wrap:balance}
+.help{margin:0 0 12px;color:var(--muted);font-size:.95rem}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;margin:0 0 10px;font-size:1.3rem;font-weight:800;line-height:1.25}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{position:relative}
+.chip input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.chip span{display:inline-block;padding:.5rem 1rem;border-radius:999px;border:2px solid var(--line);background:var(--wash);font-weight:800}
+.chip input:checked + span{background:var(--cran);border-color:var(--cran);color:var(--on-cran)}
+.chip input:focus-visible + span{outline:3px solid var(--gold);outline-offset:2px}
+.err{margin:10px 0 0;color:var(--cran);font-weight:800}
+.lbl{display:block;margin:22px 0 2px;font-size:1.15rem;font-weight:800}
+.tag{display:inline-block;margin-left:.4rem;background:var(--gold);color:var(--on-gold);border-radius:999px;padding:.05rem .6rem;font-size:.8rem;vertical-align:middle}
+textarea{display:block;width:100%;min-height:112px;resize:vertical;padding:.75rem .9rem;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+textarea:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.btn{display:block;width:100%;margin-top:16px;padding:.9rem 1.3rem;border:0;border-radius:14px;background:var(--cran);color:var(--on-cran);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:progress}
+.btn:focus-visible,.link:focus-visible,.gift-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn.ghost{background:transparent;color:var(--pine);border:2px solid var(--line)}
+.link{margin-top:18px;padding:.3rem 0;background:none;border:0;font:inherit;font-weight:800;color:var(--pine);text-decoration:underline;cursor:pointer}
+
+.note{margin:0 0 8px;padding:12px 14px;border-radius:12px;background:var(--wash);border:1px solid var(--line);font-size:.95rem}
+.note p{margin:0 0 8px}
+.note .copy{display:inline-block;margin-top:6px;padding:.4rem .9rem;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.mine{margin:6px 0 0;padding:10px 12px;border-radius:10px;background:var(--surface);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+
+.stage{display:grid;justify-items:center;gap:4px;padding:6px 0 10px}
+.gift-btn{width:min(250px,68vw);padding:0;background:none;border:0;border-radius:24px;cursor:pointer}
+.gift-btn svg{display:block;width:100%;height:auto;overflow:visible}
+.g-shadow{fill:var(--ink);opacity:.12}
+.g-body{fill:var(--cran)}
+.g-rib{fill:var(--gold)}
+.g-lidrect{fill:var(--cran-deep)}
+.g-bow{fill:var(--gold);stroke:var(--cran-deep);stroke-width:2.5;stroke-linejoin:round}
+.g-glow{fill:var(--gold);opacity:0;transition:opacity .4s .15s}
+.g-lid{transform-box:fill-box;transform-origin:50% 100%;transition:transform .55s cubic-bezier(.3,1.6,.5,1)}
+.gift-btn.open .g-lid{transform:translate(20px,-40px) rotate(16deg)}
+.gift-btn.open .g-glow{opacity:.95}
+.gift-btn.shake{animation:shake .85s ease-in-out}
+@keyframes shake{
+  0%,100%{transform:rotate(0)}
+  12%{transform:rotate(-7deg) translateY(-3px)} 25%{transform:rotate(7deg)}
+  38%{transform:rotate(-8deg) translateY(-4px)} 52%{transform:rotate(8deg)}
+  66%{transform:rotate(-5deg)} 80%{transform:rotate(5deg)}
+}
+.tap{margin:0;font-weight:800;color:var(--pine)}
+
+.result{margin-top:10px;text-align:center}
+.kicker{margin:0;font-weight:800;color:var(--muted)}
+.giftee{margin:2px 0 14px;font-family:var(--font-display);font-size:clamp(2.6rem,13vw,4.4rem);line-height:1.05;color:var(--cran);overflow-wrap:anywhere;outline:none;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.result h3{margin:0 0 6px;font-size:1.05rem;text-align:left}
+.wishbox{margin:0 0 12px;padding:14px 16px;border-radius:14px;background:var(--wash);text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+.result .help{text-align:left}
+
+.board-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.board-head .help{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:12px 0}
+.grid>div{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--wash)}
+.grid b{display:block;margin-bottom:2px}
+.grid p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.93rem}
+.foot{margin:22px 0 0;text-align:center;color:var(--muted);font-size:.9rem}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Pamaskong handaan &middot; Gift exchange</p>
+      <h1>Monito Monita</h1>
+      <p class="lede">Thirteen names, one draw. Pick your name, then open the gift to find out who you are giving to.</p>
+      <p class="budget">Budget: ₱150 and above</p>
+    </div>
+    <svg class="parol" viewBox="0 0 120 172" aria-hidden="true" focusable="false">
+      <defs><polygon id="parolStar" points="60,8 69.18,37.83 96.77,23.23 82.17,50.82 112,60 82.17,69.18 96.77,96.77 69.18,82.17 60,112 50.82,82.17 23.23,96.77 37.83,69.18 8,60 37.83,50.82 23.23,23.23 50.82,37.83"/></defs>
+      <line class="p-str" x1="60" y1="0" x2="60" y2="9"/>
+      <use class="p-star" href="#parolStar"/>
+      <use class="p-star2" href="#parolStar" transform="translate(60 60) scale(.52) rotate(22.5) translate(-60 -60)"/>
+      <circle class="p-core" cx="60" cy="60" r="9"/>
+      <g class="p-tail">
+        <path d="M60 112 L60 152 M53 110 L46 142 M67 110 L74 142"/>
+        <circle cx="60" cy="157" r="5"/><circle cx="46" cy="146" r="4"/><circle cx="74" cy="146" r="4"/>
+      </g>
+    </svg>
+  </header>
+
+  <form id="nameForm" class="card" novalidate>
+    <p class="step">Step 1 of 2</p>
+    <fieldset>
+      <legend>Enter your name based on the list</legend>
+      <div class="chips" id="chips"></div>
+    </fieldset>
+    <p class="err" id="nameErr" role="alert" hidden></p>
+
+    <label class="lbl" for="wish">Your wishlist <span class="tag">₱150 and above</span></label>
+    <p class="help" id="wishHelp">Gift ideas, sizes, colors, favorite snacks. Whoever draws you will see this.</p>
+    <textarea id="wish" maxlength="600" aria-describedby="wishHelp formNote" placeholder="Example: scented candle, tumbler in any color, Pringles, socks size 8"></textarea>
+    <p class="help" id="formNote" hidden></p>
+    <button class="btn" id="goBtn" type="submit">Continue</button>
+  </form>
+
+  <section id="board" class="card" aria-labelledby="boardH" hidden>
+    <div class="board-head">
+      <h2 id="boardH">Wishlists so far</h2>
+      <p class="help" id="boardCount"></p>
+    </div>
+    <div class="grid" id="boardList"></div>
+    <p class="help" id="boardWaiting"></p>
+    <p class="help" id="boardStatus"></p>
+  </section>
+
+  <section id="stepGift" class="card" aria-labelledby="hi" hidden>
+    <p class="step">Step 2 of 2</p>
+    <h2 id="hi"></h2>
+    <p class="help">Tap the gift to find out who you are giving to. Make sure nobody is peeking.</p>
+    <div id="postNote" class="note" hidden></div>
+    <div class="stage">
+      <button type="button" id="giftBtn" class="gift-btn" aria-label="Open your gift to reveal who you are giving to">
+        <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          <ellipse class="g-shadow" cx="100" cy="190" rx="72" ry="7"/>
+          <rect class="g-body" x="30" y="92" width="140" height="94" rx="8"/>
+          <rect class="g-rib" x="92" y="92" width="16" height="94"/>
+          <ellipse class="g-glow" cx="100" cy="93" rx="58" ry="9"/>
+          <g class="g-lid">
+            <rect class="g-lidrect" x="22" y="66" width="156" height="30" rx="8"/>
+            <rect class="g-rib" x="92" y="66" width="16" height="30"/>
+            <path class="g-bow" d="M100 62 C80 30 52 40 62 58 C70 66 92 64 100 62 Z"/>
+            <path class="g-bow" d="M100 62 C120 30 148 40 138 58 C130 66 108 64 100 62 Z"/>
+            <circle class="g-rib" cx="100" cy="62" r="8"/>
+          </g>
+        </svg>
+      </button>
+      <p class="tap" id="tapHint">Tap to open</p>
+    </div>
+
+    <div id="result" class="result" aria-live="polite" hidden>
+      <p class="kicker">You are giving a gift to</p>
+      <p class="giftee" id="giftee" tabindex="-1"></p>
+      <h3 id="wishTitle"></h3>
+      <p class="wishbox" id="wishBody"></p>
+      <p class="help">Budget is ₱150 and above. Keep it a secret until the party.</p>
+      <button type="button" class="btn ghost" id="hideBtn">Hide the name</button>
+    </div>
+
+    <button type="button" class="link" id="backBtn">Not you? Change name or edit wishlist</button>
+  </section>
+
+  <p class="foot">Everyone sees the same pairings, and nobody can draw themselves.</p>
+</main>
+
+<script>
+(function(){
+"use strict";
+var NAMES=["Cesar","Abegail","Gain","Rose Anne","Princess","Paulene","Emily","Sarah","Carlo","Andrei","Vria","Via","Kuya omel"];
+var SEED=20261225;
+
+/* Fixed draw: shuffle with a set seed, then each person gives to the next one in the circle. Same result for everyone, nobody gets themselves. */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var order=NAMES.slice(),rnd=mulberry(SEED);
+for(var i=order.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var tmp=order[i];order[i]=order[j];order[j]=tmp;}
+var GIVES={};
+order.forEach(function(n,k){GIVES[n]=order[(k+1)%order.length];});
+
+function slug(n){return n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
+var KNOWN={};NAMES.forEach(function(n){KNOWN[slug(n)]=n;});
+function $(id){return document.getElementById(id);}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+
+var state={me:null,wishes:{},db:null,canPost:null,checked:false,dirty:false,revealed:false,busy:false,boardStatus:"",ready:null};
+
+/* ---------- name chips ---------- */
+var chips=$("chips");
+NAMES.forEach(function(n,k){
+  var lab=el("label","chip"),inp=document.createElement("input");
+  inp.type="radio";inp.name="who";inp.value=n;inp.id="who-"+k;
+  lab.appendChild(inp);lab.appendChild(el("span",null,n));chips.appendChild(lab);
+  inp.addEventListener("change",function(){
+    state.me=n;$("nameErr").hidden=true;
+    if(!state.dirty||!$("wish").value){
+      var saved=state.wishes[slug(n)];
+      $("wish").value=(saved&&saved.wish)||lsGet("mm-wish:"+slug(n))||"";
+      state.dirty=false;
+    }
+  });
+});
+$("wish").addEventListener("input",function(){state.dirty=true;});
+(function(){var last=lsGet("mm-me");if(last&&GIVES[last]){var idx=NAMES.indexOf(last);var r=$("who-"+idx);if(r){r.checked=true;state.me=last;var d=lsGet("mm-wish:"+slug(last));if(d)$("wish").value=d;}}})();
+
+/* ---------- wishlist notes ---------- */
+function updateFormNote(){
+  var n=$("formNote");
+  if(state.checked&&(!state.db||state.canPost===false)){
+    n.hidden=false;
+    n.textContent="This link can't post to the shared board, so your wishlist will stay on this device. You will get a copy button on the next step.";
+  }else{n.hidden=true;}
+}
+function selectNode(node){try{var r=document.createRange();r.selectNodeContents(node);var s=getSelection();s.removeAllRanges();s.addRange(r);}catch(e){}}
+function setNote(kind,text){
+  var n=$("postNote");n.replaceChildren();n.hidden=false;
+  if(kind==="ok"){n.appendChild(el("p",null,"Your wishlist is posted. Whoever draws you will see it."));}
+  else if(kind==="none"){n.appendChild(el("p",null,"You haven't added a wishlist yet. Use the link at the bottom to go back and add one."));}
+  else{
+    n.appendChild(el("p",null,"Your wishlist is saved on this device only, because this link can't post to the shared board. Copy it and send it to the group chat."));
+    var pre=el("p","mine",text);n.appendChild(pre);
+    var cb=el("button","copy","Copy my wishlist");cb.type="button";
+    cb.addEventListener("click",function(){
+      var done=function(){cb.textContent="Copied";};
+      var fail=function(){cb.textContent="Press and hold the text to copy";selectNode(pre);};
+      try{navigator.clipboard.writeText(text).then(done,fail);}catch(e){fail();}
+    });
+    n.appendChild(cb);
+  }
+}
+async function postWish(text){
+  var key=slug(state.me),ex=state.wishes[key];
+  if(ex&&ex.wish===text){setNote("ok");return;}
+  if(!state.db||state.canPost===false){setNote("local",text);return;}
+  try{
+    await state.db.collection("wishlists").doc(key).set({name:state.me,wish:text,savedAt:new Date().toISOString()});
+    setNote("ok");
+  }catch(e){
+    if(e&&e.code==="invalid_argument")state.canPost=false;
+    setNote("local",text);
+  }
+}
+
+/* ---------- steps ---------- */
+$("nameForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  var err=$("nameErr");
+  if(!state.me){err.textContent="Pick your name from the list first.";err.hidden=false;var f=chips.querySelector("input");if(f)f.focus();return;}
+  var btn=$("goBtn");btn.disabled=true;
+  var text=$("wish").value.trim();
+  lsSet("mm-me",state.me);
+  if(text){lsSet("mm-wish:"+slug(state.me),text);await Promise.race([state.ready,sleep(3000)]);await postWish(text);}
+  else{var saved=state.wishes[slug(state.me)];if(saved&&saved.wish)setNote("ok");else setNote("none");}
+  btn.disabled=false;
+  showGift();
+});
+function resetGift(){
+  state.revealed=false;state.busy=false;
+  $("result").hidden=true;$("giftBtn").classList.remove("open","shake");
+  $("tapHint").textContent="Tap to open";
+}
+function showGift(){
+  resetGift();
+  $("hi").textContent="Hi, "+state.me+"!";
+  $("nameForm").hidden=true;$("board").hidden=true;$("stepGift").hidden=false;
+  window.scrollTo(0,0);$("giftBtn").focus({preventScroll:true});
+}
+$("backBtn").addEventListener("click",function(){
+  resetGift();$("stepGift").hidden=true;$("nameForm").hidden=false;renderBoard();window.scrollTo(0,0);
+});
+function renderGifteeWish(){
+  if(!state.revealed)return;
+  var g=GIVES[state.me],w=state.wishes[slug(g)];
+  $("wishTitle").textContent=g+"'s wishlist";
+  $("wishBody").textContent=(w&&w.wish)?w.wish:(state.db?g+" hasn't posted a wishlist yet. Go with something thoughtful, anything from ₱150 and above.":"No wishlist to show here. Ask "+g+" in the group chat, and keep it ₱150 and above.");
+}
+function reveal(){
+  if(state.busy||state.revealed)return;
+  state.busy=true;
+  var finish=function(){
+    var g=GIVES[state.me];
+    state.revealed=true;state.busy=false;
+    $("giftee").textContent=g;
+    $("giftBtn").classList.remove("shake");$("giftBtn").classList.add("open");
+    $("tapHint").textContent="Opened";
+    $("result").hidden=false;renderGifteeWish();burst();
+    $("giftee").focus({preventScroll:false});
+  };
+  if(reduce){finish();return;}
+  $("giftBtn").classList.add("shake");
+  setTimeout(finish,850);
+}
+$("giftBtn").addEventListener("click",reveal);
+$("hideBtn").addEventListener("click",function(){resetGift();$("giftBtn").focus();});
+
+/* ---------- wishlist board ---------- */
+function renderBoard(){
+  var sec=$("board");
+  if(!state.db||!$("stepGift").hidden){sec.hidden=true;return;}
+  sec.hidden=false;
+  var list=$("boardList");list.replaceChildren();
+  var posted=NAMES.filter(function(n){return state.wishes[slug(n)];});
+  $("boardCount").textContent=posted.length+" of "+NAMES.length+" posted";
+  if(!posted.length)list.appendChild(el("p","help","No wishlists yet. Be the first to post yours above."));
+  posted.forEach(function(n){
+    var c=el("div");c.appendChild(el("b",null,n));c.appendChild(el("p",null,state.wishes[slug(n)].wish));list.appendChild(c);
+  });
+  var waiting=NAMES.filter(function(n){return !state.wishes[slug(n)];});
+  $("boardWaiting").textContent=waiting.length?"Still waiting on: "+waiting.join(", ")+".":"Everyone has posted. Ready to draw.";
+  $("boardStatus").textContent=state.boardStatus;
+}
+
+/* ---------- shared storage (lights up when available) ---------- */
+state.ready=(async function(){
+  var db=null,user=null;
+  try{if(window.claude&&window.claude.use)db=await window.claude.use("db");}catch(e){db=null;}
+  try{
+    if(window.claude&&window.claude.use)user=await window.claude.use("user");
+    if(user&&user.can){var c=await Promise.race([user.can("data.write"),sleep(3000).then(function(){return null;})]);state.canPost=(c===true||c===false)?c:null;}
+  }catch(e){}
+  state.db=db;state.checked=true;updateFormNote();
+  if(!db){renderBoard();return;}
+  var got=false,timer=setTimeout(function(){if(!got){state.boardStatus="Can't reach the shared wishlists yet. The draw still works.";renderBoard();}},10000);
+  try{
+    db.collection("wishlists").onSnapshot(function(snap){
+      if(!snap.metadata.fromCache){got=true;clearTimeout(timer);state.boardStatus="";}
+      var w={};
+      snap.docs.forEach(function(d){
+        var v=d.data();
+        if(KNOWN[d.id]&&v&&typeof v.wish==="string"&&v.wish.trim())w[d.id]={wish:v.wish.slice(0,600)};
+      });
+      state.wishes=w;
+      if(state.me&&!state.dirty&&!$("wish").value&&w[slug(state.me)])$("wish").value=w[slug(state.me)].wish;
+      renderBoard();renderGifteeWish();
+    },function(){got=true;clearTimeout(timer);state.boardStatus="The shared wishlists stopped loading. The draw still works.";renderBoard();});
+  }catch(e){state.boardStatus="The shared wishlists can't load here. The draw still works.";renderBoard();}
+})();
+
+/* ---------- snow and confetti ---------- */
+var reduce=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+var cv=$("fx"),cx=cv.getContext("2d"),W=0,H=0,flakes=[],bits=[],tick=0,raf=0;
+var colors={snow:"#9cc2bb",cran:"#c4203a",gold:"#f0b429",pine:"#14503f"};
+function readColors(){try{var cs=getComputedStyle(document.documentElement);Object.keys(colors).forEach(function(k){var v=cs.getPropertyValue("--"+k).trim();if(v)colors[k]=v;});}catch(e){}}
+function mk(){return{x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,v:.3+Math.random()*.8,p:Math.random()*100};}
+function resize(){
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  W=window.innerWidth;H=window.innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(dpr,0,0,dpr,0,0);
+  var n=Math.max(24,Math.min(64,Math.round(W/22)));
+  while(flakes.length<n)flakes.push(mk());
+  flakes.length=n;
+}
+function frame(){
+  tick++;if(tick%120===1)readColors();
+  cx.clearRect(0,0,W,H);
+  cx.globalAlpha=.75;cx.fillStyle=colors.snow;
+  for(var i=0;i<flakes.length;i++){
+    var f=flakes[i];f.y+=f.v;f.x+=Math.sin((tick+f.p)/70)*.35;
+    if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}
+    cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.2832);cx.fill();
+  }
+  cx.globalAlpha=1;
+  bits=bits.filter(function(b){return b.life>0&&b.y<H+30;});
+  for(var k=0;k<bits.length;k++){
+    var b=bits[k];b.vy+=.13;b.x+=b.vx;b.y+=b.vy;b.vx*=.99;b.a+=b.va;b.life--;
+    cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);cx.fillStyle=b.c;cx.fillRect(-b.w/2,-b.h/2,b.w,b.h);cx.restore();
+  }
+  raf=requestAnimationFrame(frame);
+}
+function burst(){
+  if(reduce)return;
+  readColors();
+  var cols=[colors.cran,colors.gold,colors.pine,colors.snow];
+  for(var i=0;i<110;i++){
+    var ang=-Math.PI*(.08+Math.random()*.84),sp=4+Math.random()*8;
+    bits.push({x:W/2,y:H*.45,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,w:6+Math.random()*6,h:4+Math.random()*5,a:Math.random()*6,va:(Math.random()-.5)*.35,c:cols[i%cols.length],life:150});
+  }
+}
+resize();readColors();
+window.addEventListener("resize",resize);
+if(!reduce){
+  frame();
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden){cancelAnimationFrame(raf);raf=0;}else if(!raf){frame();}
+  });
+}
+})();
+</script>
+</body>
+</html>
